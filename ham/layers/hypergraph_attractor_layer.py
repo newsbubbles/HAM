@@ -103,13 +103,12 @@ class HypergraphAttractorLayer(BaseAttractorLayer):
         W_self = self.rng.normal(scale=1.0, size=(self.state_dim, self.state_dim))
         W_nbr = self.rng.normal(scale=1.0, size=(self.state_dim, self.state_dim))
         
-        # Scale to desired spectral radius for stability
-        # We approximate the spectral radius of the combined recurrent system
-        W_combined = np.block([[W_self, W_nbr]])
-        W_combined = spectral_normalize(W_combined, self.spectral_radius)
+        # Scale each weight matrix separately to desired spectral radius for stability
+        # The combined effect will be approximately spectral_radius/2 for each
+        target_radius_each = self.spectral_radius / 2.0
         
-        self.W_self = W_combined[:, :self.state_dim]
-        self.W_nbr = W_combined[:, self.state_dim:]
+        self.W_self = spectral_normalize(W_self, target_radius_each)
+        self.W_nbr = spectral_normalize(W_nbr, target_radius_each)
         
         # Input coupling matrix
         self.B = self.rng.normal(scale=0.1, size=(self.input_dim, self.state_dim))

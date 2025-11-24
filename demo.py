@@ -3,7 +3,7 @@
 HAM (Hypergraph Attractor Machine) Demo
 
 This script demonstrates the basic functionality of HAM networks
-with the sine wave prediction example from the original prototype.
+with sine wave prediction, sequence classification, and text prediction examples.
 """
 
 import numpy as np
@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from ham.examples.sine_wave_prediction import SineWavePredictionExample
 from ham.examples.sequence_classification import SequenceClassificationExample
+from ham.examples.text_prediction import TextPredictionExample, create_sample_corpus
 
 
 def demo_sine_wave():
@@ -74,10 +75,43 @@ def demo_sequence_classification():
     return results
 
 
+def demo_text_prediction():
+    """Demonstrate HAM on text prediction/language modeling."""
+    print("\n" + "=" * 60)
+    print("DEMO 3: Text Prediction")
+    print("=" * 60)
+    
+    # Create sample corpus
+    texts = create_sample_corpus()
+    print(f"Sample corpus: {len(texts)} sentences")
+    print("Examples:")
+    for i, text in enumerate(texts[:3]):
+        print(f"  {i+1}. {text}")
+    
+    # Create and run the text prediction example
+    example = TextPredictionExample(
+        vocab_size=200,
+        embed_dim=24,
+        num_nodes=30,
+        state_dim=4,
+        seed=42,
+    )
+    
+    # Run the full example
+    results = example.run_full_example(texts)
+    
+    print(f"\nFinal Results:")
+    print(f"  Perplexity: {results['perplexity']:.2f}")
+    print(f"  Vocabulary size: {results['config']['vocab_size']}")
+    print(f"  Training sequences: {results['training']['num_sequences']}")
+    
+    return results
+
+
 def demo_architecture_overview():
     """Show the architecture components."""
     print("\n" + "=" * 60)
-    print("DEMO 3: Architecture Overview")
+    print("DEMO 4: Architecture Overview")
     print("=" * 60)
     
     from ham.layers.hypergraph_attractor_layer import HypergraphAttractorLayer
@@ -168,7 +202,10 @@ def main():
         # Demo 2: Sequence classification
         seq_results = demo_sequence_classification()
         
-        # Demo 3: Architecture overview
+        # Demo 3: Text prediction (new!)
+        text_results = demo_text_prediction()
+        
+        # Demo 4: Architecture overview
         demo_architecture_overview()
         
         print("\n" + "=" * 60)
@@ -178,16 +215,19 @@ def main():
         print("\nSummary:")
         print(f"  Sine Wave Prediction MSE: {sine_results['metrics']['mse']:.6f}")
         print(f"  Sequence Classification Accuracy: {seq_results['evaluation']['accuracy']:.3f}")
+        print(f"  Text Prediction Perplexity: {text_results['perplexity']:.2f}")
         print("\nHAM demonstrates:")
         print("  • Attractor-based computation without traditional backpropagation")
         print("  • Reservoir computing with learned attractor fields")
         print("  • Hypergraph connectivity for complex dynamics")
         print("  • Fast training via ridge regression")
         print("  • Modular architecture for different tasks")
+        print("  • Language modeling with discrete token prediction")
         
         return {
             'sine_wave': sine_results,
             'sequence_classification': seq_results,
+            'text_prediction': text_results,
         }
         
     except ImportError as e:
